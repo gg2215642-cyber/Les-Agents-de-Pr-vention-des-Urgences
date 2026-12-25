@@ -5,8 +5,8 @@
     <application
         android:allowBackup="true"
         android:label="أعوان وقاية استعجالات"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:usesCleartextTraffic="true">
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
             android:name=".MainActivity"
