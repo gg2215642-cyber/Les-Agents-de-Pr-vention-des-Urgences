@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b52">
+<title>أعوان وقاية استعجالات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef3f6;color:#183447}
+header{background:#123b52;color:white;padding:22px 15px;text-align:center}
+header h2{margin:0 0 8px}
+header p{margin:0;color:#c9e2ee}
+nav{display:flex;overflow:auto;background:#fff;gap:5px;padding:8px}
+nav button{border:0;background:#e5edf2;padding:12px;border-radius:8px;white-space:nowrap}
+nav button.active{background:#176b87;color:white}
+main{padding:12px}
+.card{background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+h3{color:#176b87;margin-top:0}
+input,select{width:100%;padding:12px;border:1px solid #ccd7df;border-radius:8px;margin:6px 0 12px;font-size:16px}
+.action{background:#176b87;color:white;border:0;padding:12px 18px;border-radius:8px;font-size:15px;margin:3px}
+.danger{background:#b53b3b}
+.group{display:inline-block;background:#e5f1f5;padding:12px;margin:4px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border:1px solid #ddd;padding:9px;text-align:center}
+th{background:#e5edf2}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h2>أعوان وقاية استعجالات</h2>
+<p>نظام تسيير وتنظيم المناوبات</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">الرئيسية</button>
+<button onclick="showPage('guards',this)">الأعوان</button>
+<button onclick="showPage('schedule',this)">المناوبات</button>
+<button onclick="showPage('settings',this)">الإعدادات</button>
+</nav>
+
+<main>
+
+<section id="home">
+<div class="card">
+<h3>لوحة القيادة</h3>
+<p>عدد الأفواج: 5</p>
+<p>الأفواج: A - B - C - D - E</p>
+<p id="today"></p>
+</div>
+<div class="card">
+<h3>نظام العمل</h3>
+<p>تناوب الأفواج حسب البرنامج المعتمد.</p>
+<p>من 07:00 إلى 13:00</p>
+<p>ومن 13:00 إلى 07:00 من اليوم الموالي.</p>
+</div>
+</section>
+
+<section id="guards" class="hidden">
+<div class="card">
+<h3>إضافة عون</h3>
+<label>اسم العون الكامل</label>
+<input id="guardName" placeholder="اسم ولقب العون">
+<label>الفوج</label>
+<select id="guardGroup">
+<option>A</option><option>B</option><option>C</option>
+<option>D</option><option>E</option>
+</select>
+<button class="action" onclick="addGuard()">إضافة العون</button>
+</div>
+<div class="card">
+<h3>قائمة الأعوان</h3>
+<div id="guardList"></div>
+</div>
+</section>
+
+<section id="schedule" class="hidden">
+<div class="card">
+<h3>جدول المناوبات</h3>
+<label>اختر تاريخ المناوبة</label>
+<input type="date" id="workDate">
+<button class="action" onclick="showSchedule()">عرض المناوبة</button>
+<div id="scheduleResult"></div>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="card">
+<h3>الإعدادات</h3>
+<p>اسم التطبيق: أعوان وقاية استعجالات</p>
+<p>عدد الأفواج: 5</p>
+<p>الفترة الصباحية: 07:00 - 13:00</p>
+<p>الفترة المسائية: 13:00 - 07:00</p>
+<button class="action danger" onclick="clearData()">مسح جميع الأعوان</button>
+</div>
+</section>
+
+</main>
+
+<script>
+let guards=JSON.parse(localStorage.getItem("urg_guards")||"[]");
+
+function showPage(id,btn){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+if(id==="guards")renderGuards();
+}
+
+function save(){
+localStorage.setItem("urg_guards",JSON.stringify(guards));
+}
+
+function addGuard(){
+let name=document.getElementById("guardName").value.trim();
+let group=document.getElementById("guardGroup").value;
+if(!name){alert("أدخل اسم العون");return;}
+guards.push({name,group});
+save();
+document.getElementById("guardName").value="";
+renderGuards();
+}
+
+function renderGuards(){
+let html="";
+["A","B","C","D","E"].forEach(g=>{
+html+="<h3>الفوج "+g+"</h3>";
+let list=guards.filter(x=>x.group===g);
+if(!list.length)html+="<p>لا يوجد أعوان</p>";
+list.forEach((x,i)=>{
+html+="<div class='group'>"+x.name+
+" <button class='action danger' onclick='removeGuard("+guards.indexOf(x)+")'>حذف</button></div>";
+});
+});
+document.getElementById("guardList").innerHTML=html;
+}
+
+function removeGuard(i){
+if(confirm("هل تريد حذف هذا العون؟")){
+guards.splice(i,1);save();renderGuards();
+}
+}
+
+function showSchedule(){
+let date=document.getElementById("workDate").value;
+if(!date){alert("اختر التاريخ");return;}
+document.getElementById("scheduleResult").innerHTML=
+"<h3>مناوبة يوم "+date+"</h3>"+
+"<p>الفترة الصباحية: 07:00 - 13:00</p>"+
+"<p>الفترة المسائية: 13:00 - 07:00</p>"+
+"<p>سيتم ربط الأفواج بجدول التناوب في المرحلة القادمة.</p>";
+}
+
+function clearData(){
+if(confirm("هل أنت متأكد من حذف جميع الأعوان؟")){
+guards=[];save();renderGuards();
+}
+}
+
+document.getElementById("today").textContent="تاريخ اليوم: "+new Date().toLocaleDateString("ar-DZ");
+document.getElementById("workDate").value=new Date().toISOString().slice(0,10);
+</script>
+
+</body>
+</html>
